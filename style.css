@@ -241,3 +241,9 @@ button.cta{font:inherit;border:none;cursor:pointer;width:100%}
 .page a.cta.alt{color:var(--olive)}
 .badge.res{background:var(--gold)}
 .reserved .ph img{filter:saturate(.6) opacity(.9)}
+.about-photo{aspect-ratio:auto;max-width:360px;padding:0;background:none;margin:0 auto 22px;border-radius:18px;overflow:hidden;box-shadow:0 18px 40px -22px rgba(58,54,46,.45)}
+.about-photo img{height:auto;display:block}
+.about p{font-size:16.5px;line-height:1.75}
+.about h2{color:var(--olive-d)}
+.sign{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:22px;margin-top:22px}
+.sign span{font-size:30px;color:var(--olive)}
