@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>O mnie — Semenovska</title>
 <link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
 <div class="sky" id="sky"></div>
 <header>
-  <div class="logo"><a href="./">Semenov<span>ska</span></a></div>
-  <p class="tag">biżuteria z kamieni naturalnych · robiona ręcznie</p>
+  <a class="brand" href="./"><img src="img/logo.webp" alt="Semenovska – biżuteria z kamieni naturalnych" width="900" height="802"></a>
   <nav class="menu"><a href="./">Galeria</a><a href="o-mnie.html" class="on">O mnie</a><a href="zasady-zakupu.html">Zasady zakupu</a></nav>
 </header>
 <main class="page">
@@ -38,12 +38,12 @@
   <p class="center"><a class="cta" href="./">Zobacz dostępne sztuki</a></p>
 </main>
 <footer>
+  <div class="divider"></div>
+  <div class="phases"><span class="p1"></span><span class="p2"></span><span class="p3"></span><span class="p4"></span><span class="p5"></span></div>
   Zamówienia przez Instagram:
   <a href="https://instagram.com/semenovska_pl" target="_blank" rel="noopener">@semenovska_pl</a>
   <div class="links"><a href="./">Galeria</a><a href="o-mnie.html">O mnie</a><a href="zasady-zakupu.html">Zasady zakupu</a></div>
 </footer>
-<script>
-(()=>{const s=document.getElementById('sky');for(let i=0;i<26;i++){const e=document.createElement('span');e.className='star';e.textContent=Math.random()<.5?'✦':'·';e.style.left=Math.random()*100+'%';e.style.top=Math.random()*100+'%';e.style.fontSize=(8+Math.random()*12)+'px';e.style.animationDelay=(Math.random()*4)+'s';s.appendChild(e)}})();
-</script>
+<script src="stars.js"></script>
 </body>
 </html>

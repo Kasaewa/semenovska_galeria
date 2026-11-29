@@ -6,12 +6,12 @@
 <title>Semenovska — biżuteria z kamieni naturalnych</title>
 <meta name="description" content="Ręcznie robiona biżuteria z kamieni naturalnych. Dostępne sztuki.">
 <link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
 <div class="sky" id="sky"></div>
 <header>
-  <div class="logo"><a href="./">Semenov<span>ska</span></a></div>
-  <p class="tag">biżuteria z kamieni naturalnych · robiona ręcznie</p>
+  <a class="brand" href="./"><img src="img/logo.webp" alt="Semenovska – biżuteria z kamieni naturalnych" width="900" height="802"></a>
   <nav class="menu"><a href="./" class="on">Galeria</a><a href="o-mnie.html">O mnie</a><a href="zasady-zakupu.html">Zasady zakupu</a></nav>
 </header>
 <main>
@@ -19,6 +19,8 @@
   <div class="grid" id="grid"><p class="empty">Ładowanie…</p></div>
 </main>
 <footer>
+  <div class="divider"></div>
+  <div class="phases"><span class="p1"></span><span class="p2"></span><span class="p3"></span><span class="p4"></span><span class="p5"></span></div>
   Każda sztuka jest jedna jedyna. Zamówienia przez Instagram:
   <a href="https://instagram.com/semenovska_pl" target="_blank" rel="noopener">@semenovska_pl</a>
   <div class="links"><a href="o-mnie.html">O mnie</a><a href="zasady-zakupu.html">Zasady zakupu</a></div>
@@ -45,14 +47,13 @@
   </div>
 </dialog>
 
+<script src="stars.js"></script>
 <script src="xlsx.full.min.js"></script>
 <script>
 const IG = "semenovska_pl";          // nazwa konta na Instagramie
 const XLS = "produkty.xlsx";          // plik z produktami
 const IMG = "img/";                   // folder ze zdjęciami
 
-// gwiazdki w tle
-(()=>{const s=document.getElementById('sky');for(let i=0;i<26;i++){const e=document.createElement('span');e.className='star';e.textContent=Math.random()<.5?'✦':'·';e.style.left=Math.random()*100+'%';e.style.top=Math.random()*100+'%';e.style.fontSize=(8+Math.random()*12)+'px';e.style.animationDelay=(Math.random()*4)+'s';s.appendChild(e)}})();
 
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const price=p=>{if(p===''||p==null)return'Cena w wiadomości';const n=Number(String(p).replace(',','.').replace(/[^\d.]/g,''));return isNaN(n)||!n?esc(p):n.toLocaleString('pl-PL')+' zł'};
