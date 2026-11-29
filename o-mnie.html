@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O mnie — Semenovska</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sky" id="sky"></div>
+<header>
+  <div class="logo"><a href="./">Semenov<span>ska</span></a></div>
+  <p class="tag">biżuteria z kamieni naturalnych · robiona ręcznie</p>
+  <nav class="menu"><a href="./">Galeria</a><a href="o-mnie.html" class="on">O mnie</a><a href="zasady-zakupu.html">Zasady zakupu</a></nav>
+</header>
+<main class="page">
+  <h1>O mnie</h1>
+  <!-- Zdjęcie: wrzuć img/o-mnie.jpg (albo .webp) i zamień poniższy div na:
+       <div class="about-photo"><img src="img/o-mnie.webp" alt="Julia – Semenovska"></div> -->
+  <div class="about-photo">[tu Twoje zdjęcie – przy pracy, dłonie z koralikami, cokolwiek Twojego]</div>
+
+  <p class="lead"><span class="todo">[jedno zdanie, które Cię opisuje – np. o kamieniach, gwiazdach, nocy]</span></p>
+
+  <div class="box">
+    <h2 style="margin-top:0">Kim jestem</h2>
+    <p><span class="todo">[Imię, skąd jesteś, od kiedy robisz biżuterię – np. historia: od 8. roku życia, pierwsze bransoletki z dużych koralików]</span></p>
+
+    <h2>Jak powstaje biżuteria</h2>
+    <p><span class="todo">[Technika: oprawianie kamieni koralikami, ile godzin trwa jeden wisior, że każda sztuka jest jedna jedyna]</span></p>
+
+    <h2>Dlaczego kamienie</h2>
+    <p><span class="todo">[Twoje podejście do kamieni – np. historia pierwszego kaboszonu: labradoryt za 12 zł, który wciąż czeka]</span></p>
+
+    <h2>Co dostajesz w paczce</h2>
+    <p><span class="todo">[Karta wyciągnięta specjalnie dla Ciebie z talii Oracle + wiadomość od Wszechświata – opisz po swojemu]</span></p>
+  </div>
+
+  <p class="center"><a class="cta" href="./">Zobacz dostępne sztuki</a></p>
+</main>
+<footer>
+  Zamówienia przez Instagram:
+  <a href="https://instagram.com/semenovska_pl" target="_blank" rel="noopener">@semenovska_pl</a>
+  <div class="links"><a href="./">Galeria</a><a href="o-mnie.html">O mnie</a><a href="zasady-zakupu.html">Zasady zakupu</a></div>
+</footer>
+<script>
+(()=>{const s=document.getElementById('sky');for(let i=0;i<26;i++){const e=document.createElement('span');e.className='star';e.textContent=Math.random()<.5?'✦':'·';e.style.left=Math.random()*100+'%';e.style.top=Math.random()*100+'%';e.style.fontSize=(8+Math.random()*12)+'px';e.style.animationDelay=(Math.random()*4)+'s';s.appendChild(e)}})();
+</script>
+</body>
+</html>
