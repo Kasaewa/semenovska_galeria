@@ -12,7 +12,7 @@
 <div class="sky" id="sky"></div>
 <header>
   <a class="brand" href="./"><img src="img/logo.webp" alt="Semenovska – biżuteria z kamieni naturalnych" width="900" height="802"></a>
-  <nav class="menu"><a href="./" class="on">Galeria</a><a href="o-mnie.html">O mnie</a><a href="zasady-zakupu.html">Zasady zakupu</a></nav>
+  <nav class="menu"><a href="./" class="on">Galeria</a><a href="o-mnie.html">O mnie</a><a href="zasady-zakupu.html">Regulamin</a><a href="zamowienie.html" class="cartlink">Koszyk<span data-cart-count></span></a></nav>
 </header>
 <main>
   <div class="filters" id="filters"></div>
@@ -21,9 +21,9 @@
 <footer>
   <div class="divider"></div>
   <div class="phases"><span class="p1"></span><span class="p2"></span><span class="p3"></span><span class="p4"></span><span class="p5"></span></div>
-  Każda sztuka jest jedna jedyna. Zamówienia przez Instagram:
+  Każda sztuka jest jedna jedyna. Pytania:
   <a href="https://instagram.com/semenovska_pl" target="_blank" rel="noopener">@semenovska_pl</a>
-  <div class="links"><a href="o-mnie.html">O mnie</a><a href="zasady-zakupu.html">Zasady zakupu</a></div>
+  <div class="links"><a href="o-mnie.html">O mnie</a><a href="zasady-zakupu.html">Regulamin</a><a href="polityka-prywatnosci.html">Polityka prywatności</a></div>
 </footer>
 
 <dialog id="dlg">
@@ -40,79 +40,78 @@
       <h2 id="dName"></h2>
       <div class="big" id="dPrice"></div>
       <p class="desc" id="dDesc"></p>
-      <a class="cta" id="dBuy" rel="noopener">Kup teraz</a>
-      <a class="cta" id="dCta" target="_blank" rel="noopener">Napisz na Instagramie</a>
-      <p class="small">Przed zakupem zajrzyj do <a href="zasady-zakupu.html">zasad zakupu</a>: wysyłka, zwroty, reklamacje.</p>
+      <button class="cta" id="dAdd" type="button">Dodaj do koszyka</button>
+      <a class="cta" id="dGo" href="zamowienie.html" hidden>✓ Dodano · Przejdź do koszyka</a>
+      <a class="cta alt" id="dCta" target="_blank" rel="noopener">Mam pytanie – napisz na Instagramie</a>
+      <p class="small">Wysyłka InPost: paczkomat 15 zł, kurier 20 zł. <a href="zasady-zakupu.html">Regulamin</a>: płatności, zwroty, reklamacje.</p>
     </div>
   </div>
 </dialog>
 
 <script src="stars.js"></script>
-<script src="xlsx.full.min.js"></script>
+<script src="config.js"></script>
+<script src="shop.js"></script>
 <script>
-const IG = "semenovska_pl";          // nazwa konta na Instagramie
-const XLS = "produkty.xlsx";          // plik z produktami
-const IMG = "img/";                   // folder ze zdjęciami
+const {esc, zl, products, cart, C} = Shop;
+let items = [], filter = 'wszystko', cur = null, idx = 0;
+const priceTxt = i => i.sold ? 'Sprzedane' : (i.cena ? zl(i.cena) : 'Cena w wiadomości') + (i.reserved ? ' · zarezerwowane' : '');
+const rank = i => i.sold ? 2 : i.reserved ? 1 : 0;
 
+products().then(list => {
+  items = list.sort((a, b) => rank(a) - rank(b));   // dostępne, zarezerwowane, sprzedane
+  renderFilters(); render();
+}).catch(() => document.getElementById('grid').innerHTML = '<p class="empty">Nie udało się wczytać produktów.</p>');
 
-const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const price=p=>{if(p===''||p==null)return'Cena w wiadomości';const n=Number(String(p).replace(',','.').replace(/[^\d.]/g,''));return isNaN(n)||!n?esc(p):n.toLocaleString('pl-PL')+' zł'};
-let items=[],filter='wszystko',cur=null,idx=0;
-
-fetch(XLS+'?v='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(buf=>{
-  const wb=XLSX.read(buf,{type:'array'});
-  const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
-  items=rows.map(r=>{const k={};for(const key in r)k[key.trim().toLowerCase()]=typeof r[key]==='string'?r[key].trim():r[key];return k})
-    .filter(r=>r.nazwa&&String(r.status).toLowerCase()!=='ukryte')
-    .map(r=>({nazwa:r.nazwa,kat:String(r.kategoria||'').toLowerCase(),opis:r.opis,cena:r.cena,
-      sold:String(r.status).toLowerCase().startsWith('sprzed'),
-      pay:String(r.link_platnosci||'').trim(),img:[r.zdjecie1,r.zdjecie2,r.zdjecie3,r.zdjecie4].filter(Boolean).map(f=>/^https?:/.test(f)?f:IMG+String(f).replace(/\.(jpe?g|png)$/i,'.webp'))}));
-  items.sort((a,b)=>a.sold-b.sold);   // sprzedane na koniec
-  renderFilters();render();
-}).catch(()=>document.getElementById('grid').innerHTML='<p class="empty">Nie udało się wczytać produktów.</p>');
-
-function renderFilters(){
-  const cats=['wszystko',...new Set(items.map(i=>i.kat).filter(Boolean))];
-  const f=document.getElementById('filters');
-  f.innerHTML=cats.length>2?cats.map(c=>`<button class="${c===filter?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join(''):'';
-  f.onclick=e=>{const c=e.target.dataset.c;if(c){filter=c;renderFilters();render()}};
+function renderFilters() {
+  const cats = ['wszystko', ...new Set(items.map(i => i.kat).filter(Boolean))];
+  const f = document.getElementById('filters');
+  f.innerHTML = cats.length > 2 ? cats.map(c => `<button class="${c === filter ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('') : '';
+  f.onclick = e => { const c = e.target.dataset.c; if (c) { filter = c; renderFilters(); render(); } };
 }
-function render(){
-  const list=items.filter(i=>filter==='wszystko'||i.kat===filter);
-  const g=document.getElementById('grid');
-  if(!list.length){g.innerHTML='<p class="empty">Brak sztuk w tej kategorii.</p>';return}
-  g.innerHTML=list.map(i=>`<button class="card${i.sold?' sold':''}" data-n="${items.indexOf(i)}">
-    <div class="ph">${i.img[0]?`<img src="${esc(i.img[0])}" alt="${esc(i.nazwa)}" loading="lazy">`:''}${i.sold?'<span class="badge">Sprzedane</span>':''}</div>
+function render() {
+  const list = items.filter(i => filter === 'wszystko' || i.kat === filter);
+  const g = document.getElementById('grid');
+  if (!list.length) { g.innerHTML = '<p class="empty">Brak sztuk w tej kategorii.</p>'; return; }
+  g.innerHTML = list.map(i => `<button class="card${i.sold ? ' sold' : i.reserved ? ' reserved' : ''}" data-id="${esc(i.id)}">
+    <div class="ph">${i.img[0] ? `<img src="${esc(i.img[0])}" alt="${esc(i.nazwa)}" loading="lazy">` : ''}${i.sold ? '<span class="badge">Sprzedane</span>' : i.reserved ? '<span class="badge res">Zarezerwowane</span>' : cart.has(i.id) ? '<span class="badge">W koszyku</span>' : ''}</div>
     <div class="info"><div class="name">${esc(i.nazwa)}</div>
-    <div class="meta"><span>${esc(i.kat)}</span><span class="price">${i.sold?'':(i.cena===''?'zapytaj':price(i.cena))}</span></div></div></button>`).join('');
-  g.querySelectorAll('.card').forEach(c=>c.onclick=()=>openItem(items[c.dataset.n]));
+    <div class="meta"><span>${esc(i.kat)}</span><span class="price">${i.sold ? '' : (i.cena ? zl(i.cena) : 'zapytaj')}</span></div></div></button>`).join('');
+  g.querySelectorAll('.card').forEach(c => c.onclick = () => openItem(items.find(i => i.id === c.dataset.id)));
 }
-const dlg=document.getElementById('dlg');
-function openItem(i){
-  cur=i;idx=0;
-  dCat.textContent=i.kat;dName.textContent=i.nazwa;dDesc.textContent=i.opis||'';
-  dPrice.textContent=i.sold?'Sprzedane':price(i.cena).replace(/&amp;/g,'&');
-  const msg=encodeURIComponent(`Dzień dobry! Interesuje mnie: ${i.nazwa}`);
-  dCta.href=`https://ig.me/m/${IG}?text=${msg}`;
-  const canBuy=!i.sold&&/^https:\/\/(buy\.stripe\.com|[\w.-]+\.stripe\.com)\//.test(i.pay);
-  dBuy.hidden=!canBuy;if(canBuy)dBuy.href=i.pay;
-  dCta.className='cta'+(i.sold?' off':canBuy?' alt':'');dCta.textContent=i.sold?'Ta sztuka już ma właścicielkę':canBuy?'Mam pytanie – napisz na Instagramie':'Napisz na Instagramie';
-  thumbs.innerHTML=i.img.length>1?i.img.map((s,n)=>`<img src="${esc(s)}" data-n="${n}" alt="">`).join(''):'';
-  thumbs.querySelectorAll('img').forEach(t=>t.onclick=()=>show(+t.dataset.n));
-  prev.hidden=next.hidden=i.img.length<2;
-  show(0);dlg.showModal();
+
+const dlg = document.getElementById('dlg');
+function buttons(i) {
+  const inCart = cart.has(i.id), canBuy = !i.sold && !i.reserved && i.cena > 0;
+  dAdd.hidden = !canBuy || inCart;
+  dGo.hidden = !canBuy || !inCart;
+  const msg = encodeURIComponent(`Dzień dobry! Interesuje mnie: ${i.nazwa}`);
+  dCta.href = `https://ig.me/m/${C.instagram}?text=${msg}`;
+  dCta.className = 'cta' + (i.sold ? ' off' : canBuy ? ' alt' : '');
+  dCta.textContent = i.sold ? 'Ta sztuka już ma właścicielkę' : i.reserved ? 'Zarezerwowana – zapytaj, czy jeszcze wróci' : canBuy ? 'Mam pytanie – napisz na Instagramie' : 'Zapytaj o cenę na Instagramie';
 }
-function show(n){
-  if(!cur||!cur.img.length)return;
-  idx=(n+cur.img.length)%cur.img.length;
-  mainImg.src=cur.img[idx];mainImg.alt=cur.nazwa;
-  thumbs.querySelectorAll('img').forEach((t,k)=>t.classList.toggle('on',k===idx));
+function openItem(i) {
+  cur = i; idx = 0;
+  dCat.textContent = i.kat; dName.textContent = i.nazwa; dDesc.textContent = i.opis || '';
+  dPrice.textContent = priceTxt(i);
+  buttons(i);
+  thumbs.innerHTML = i.img.length > 1 ? i.img.map((s, n) => `<img src="${esc(s)}" data-n="${n}" alt="">`).join('') : '';
+  thumbs.querySelectorAll('img').forEach(t => t.onclick = () => show(+t.dataset.n));
+  prev.hidden = next.hidden = i.img.length < 2;
+  show(0); dlg.showModal();
 }
-prev.onclick=()=>show(idx-1);next.onclick=()=>show(idx+1);
-dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-document.addEventListener('keydown',e=>{if(!dlg.open)return;if(e.key==='ArrowLeft')show(idx-1);if(e.key==='ArrowRight')show(idx+1)});
-let sx=0;mainImg.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
-mainImg.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>40)show(idx+(d<0?1:-1))});
+dAdd.onclick = () => { if (!cur) return; cart.add(cur.id); buttons(cur); render(); };
+function show(n) {
+  if (!cur || !cur.img.length) return;
+  idx = (n + cur.img.length) % cur.img.length;
+  mainImg.src = cur.img[idx]; mainImg.alt = cur.nazwa;
+  thumbs.querySelectorAll('img').forEach((t, k) => t.classList.toggle('on', k === idx));
+}
+prev.onclick = () => show(idx - 1); next.onclick = () => show(idx + 1);
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+document.addEventListener('keydown', e => { if (!dlg.open) return; if (e.key === 'ArrowLeft') show(idx - 1); if (e.key === 'ArrowRight') show(idx + 1); });
+let sx = 0;
+mainImg.addEventListener('touchstart', e => sx = e.touches[0].clientX, {passive: true});
+mainImg.addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 40) show(idx + (d < 0 ? 1 : -1)); });
 </script>
 </body>
 </html>

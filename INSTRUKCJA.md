@@ -37,19 +37,26 @@ Plik `CNAME` jest już w paczce.
 2. VS Code → ikona Source Control (rozgałęzienie po lewej) → wpisz opis, np. „nowy wisior” → Commit → Sync / Push.
 3. Po 1–2 min zmiana jest na stronie (postęp widać w zakładce Actions na GitHubie).
 
-## O mnie i Zasady zakupu
-Pliki `o-mnie.html` i `zasady-zakupu.html`. Wszystko w `<span class="todo">[...]</span>` to miejsca do uzupełnienia – zamieniasz cały span na swój tekst. Zasady zakupu daj do przejrzenia komuś od prawa.
+## O mnie
+Plik `o-mnie.html`. Wszystko w `<span class="todo">[...]</span>` to miejsca do uzupełnienia – zamieniasz cały span na swój tekst.
 
 ## Podgląd na komputerze
 Otwarcie `index.html` dwuklikiem NIE zadziała (przeglądarka blokuje czytanie pliku). Sprawdzaj już na GitHubie.
 
-## Płatność Stripe (przycisk „Kup teraz”)
-1. Stripe → Payment Links → New → dodaj produkt (nazwa, cena, zdjęcie).
-2. Zaznacz:
-   - **Limit the number of payments = 1** (sztuka jest jedna – po zakupie link sam się wyłącza)
-   - zmień komunikat wyłączonego linku, np. „Ta sztuka już znalazła właścicielkę”
-   - **zbieranie adresu wysyłki** + **numer telefonu** + stawka wysyłki (Shipping rates)
-   - metody płatności: karta, BLIK, Przelewy24
-3. Skopiuj link (`https://buy.stripe.com/...`) do kolumny **link_platnosci** w Excelu.
-4. Jest link → na stronie „Kup teraz” + „Mam pytanie”. Pusto → tylko Instagram.
-5. Po sprzedaży zmień w Excelu status na `sprzedane` i zrób push – strona sama się nie dowie, że Stripe sprzedał.
+
+## Koszyk i zamówienia
+- Do koszyka da się dodać tylko sztukę z **ceną** i statusem `dostępne`. Bez ceny → tylko przycisk „Zapytaj o cenę na Instagramie”.
+- Ceny dostawy, dane do przelewu, numer BLIK, termin płatności: plik **config.js**.
+- Kolumnę `link_platnosci` w Excelu możesz usunąć – nie jest już używana.
+
+### Żeby zamówienia przychodziły na maila (raz, 2 minuty)
+1. Wejdź na **web3forms.com** → „Create Access Key” → wpisz `semenovska.handmade@gmail.com`.
+2. Klucz przyjdzie mailem (ciąg typu `a1b2c3d4-....`).
+3. Wklej go w `config.js` w linijce `web3formsKey: ""` (między cudzysłowy) → commit → push.
+4. Złóż testowe zamówienie i sprawdź, czy przyszedł mail (zajrzyj też do spamu).
+Bez klucza formularz otwiera klientce program pocztowy z gotowym mailem – działa, ale gorzej.
+
+### Po każdym zamówieniu
+1. Przychodzi mail „Zamówienie S…”. Odpowiedz klientce (Odpowiedz = jej adres) potwierdzeniem przyjęcia – **od tej chwili umowa jest zawarta** (regulamin pkt 5.3).
+2. Zmień w Excelu status zamówionych sztuk na `sprzedane` → push. Strona sama tego nie wie.
+3. Gdy wpłata dojdzie – wysyłka do 5 dni roboczych.

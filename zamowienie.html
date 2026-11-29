@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koszyk i zamówienie — Semenovska</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<div class="sky" id="sky"></div>
+<header>
+  <a class="brand" href="./"><img src="img/logo.webp" alt="Semenovska – biżuteria z kamieni naturalnych" width="900" height="802"></a>
+  <nav class="menu"><a href="./">Galeria</a><a href="o-mnie.html">O mnie</a><a href="zasady-zakupu.html">Regulamin</a><a href="zamowienie.html" class="cartlink on">Koszyk<span data-cart-count></span></a></nav>
+</header>
+<main class="page order">
+  <h1>Twoje zamówienie</h1>
+
+  <div id="note" class="notice" hidden></div>
+  <div class="box" id="cartBox"><p class="small">Ładowanie…</p></div>
+
+  <form id="f" class="box" hidden novalidate>
+    <h2>Dostawa</h2>
+    <div class="opts" id="shipOpts"></div>
+    <div class="fields" id="paczkomatF">
+      <label>Kod paczkomatu <input name="paczkomat" placeholder="np. KRA01M" autocomplete="off"></label>
+      <p class="small"><a href="https://inpost.pl/znajdz-paczkomat" target="_blank" rel="noopener">Znajdź paczkomat na mapie InPost</a></p>
+    </div>
+    <div class="fields" id="kurierF" hidden>
+      <label>Ulica i numer <input name="ulica" autocomplete="street-address"></label>
+      <div class="row">
+        <label>Kod pocztowy <input name="kod" placeholder="00-000" inputmode="numeric" autocomplete="postal-code"></label>
+        <label>Miejscowość <input name="miasto" autocomplete="address-level2"></label>
+      </div>
+    </div>
+
+    <h2>Twoje dane</h2>
+    <div class="fields">
+      <label>Imię i nazwisko <input name="imie" required autocomplete="name"></label>
+      <div class="row">
+        <label>E-mail <input name="email" type="email" required autocomplete="email"></label>
+        <label>Telefon <input name="tel" type="tel" required autocomplete="tel" placeholder="do powiadomień InPost"></label>
+      </div>
+      <input name="www" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+      <label>Uwagi do zamówienia <span class="small">(opcjonalnie)</span><textarea name="uwagi" rows="3"></textarea></label>
+    </div>
+
+    <h2>Płatność</h2>
+    <div class="opts" id="payOpts"></div>
+
+    <div class="sum" id="sum"></div>
+
+    <label class="check"><input type="checkbox" name="zgoda" required>
+      <span>Zapoznałam/em się z <a href="zasady-zakupu.html" target="_blank">Regulaminem</a> i <a href="polityka-prywatnosci.html" target="_blank">Polityką prywatności</a> i je akceptuję.</span></label>
+
+    <p class="err" id="err" hidden></p>
+    <button class="cta" type="submit" id="send">Zamawiam z obowiązkiem zapłaty</button>
+    <p class="small center">Po złożeniu zamówienia zobaczysz dane do płatności. Potwierdzenie przyjęcia zamówienia wyślę Ci mailem.</p>
+  </form>
+
+  <div class="box" id="done" hidden></div>
+</main>
+<footer>
+  <div class="divider"></div>
+  <div class="phases"><span class="p1"></span><span class="p2"></span><span class="p3"></span><span class="p4"></span><span class="p5"></span></div>
+  Pytania: <a href="https://instagram.com/semenovska_pl" target="_blank" rel="noopener">@semenovska_pl</a>
+  <div class="links"><a href="./">Galeria</a><a href="zasady-zakupu.html">Regulamin</a><a href="polityka-prywatnosci.html">Polityka prywatności</a></div>
+</footer>
+
+<script src="stars.js"></script>
+<script src="config.js"></script>
+<script src="shop.js"></script>
+<script>
+const {esc, zl, products, cart, C} = Shop;
+const $ = id => document.getElementById(id);
+const f = $('f');
+let all = [], inCart = [];
+
+// --- opcje dostawy i płatności z config.js ---
+$('shipOpts').innerHTML = C.dostawa.map((d, n) => `<label class="opt"><input type="radio" name="dostawa" value="${esc(d.id)}" ${n ? '' : 'checked'}><span>${esc(d.nazwa)}</span><b>${zl(d.cena)}</b></label>`).join('');
+$('payOpts').innerHTML = C.platnosci.map((p, n) => `<label class="opt"><input type="radio" name="platnosc" value="${esc(p.id)}" ${n ? '' : 'checked'}><span>${esc(p.nazwa)}</span></label>`).join('');
+
+const ship = () => C.dostawa.find(d => d.id === f.dostawa.value) || C.dostawa[0];
+const pay = () => C.platnosci.find(p => p.id === f.platnosc.value) || C.platnosci[0];
+const subtotal = () => inCart.reduce((s, i) => s + i.cena, 0);
+
+function toggleShip() {
+  const isP = ship().id === 'paczkomat';
+  $('paczkomatF').hidden = !isP; $('kurierF').hidden = isP;
+  f.paczkomat.required = isP;
+  ['ulica', 'kod', 'miasto'].forEach(n => f[n].required = !isP);
+  renderSum();
+}
+f.addEventListener('change', e => { if (e.target.name === 'dostawa') toggleShip(); });
+
+function renderSum() {
+  if (!inCart.length) return;
+  const s = ship(), p = subtotal();
+  $('sum').innerHTML = `<div><span>Produkty (${inCart.length})</span><span>${zl(p)}</span></div>
+    <div><span>Dostawa: ${esc(s.nazwa)}</span><span>${zl(s.cena)}</span></div>
+    <div class="tot"><span>Do zapłaty</span><span>${zl(p + s.cena)}</span></div>`;
+}
+
+function renderCart() {
+  const box = $('cartBox');
+  if (!inCart.length) {
+    box.innerHTML = '<p>Koszyk jest pusty.</p><p class="center"><a class="cta" href="./">Zobacz dostępne sztuki</a></p>';
+    f.hidden = true; return;
+  }
+  box.innerHTML = inCart.map(i => `<div class="line">
+      ${i.img[0] ? `<img src="${esc(i.img[0])}" alt="">` : '<span class="noimg"></span>'}
+      <div class="ln"><b>${esc(i.nazwa)}</b><span class="small">${esc(i.kat)}</span></div>
+      <span class="lp">${zl(i.cena)}</span>
+      <button type="button" class="rm" data-id="${esc(i.id)}" aria-label="Usuń ${esc(i.nazwa)}">×</button>
+    </div>`).join('') + '<p class="small"><a href="./">← Dodaj coś jeszcze</a></p>';
+  box.querySelectorAll('.rm').forEach(b => b.onclick = () => { cart.remove(b.dataset.id); load(); });
+  f.hidden = false; renderSum();
+}
+
+function load() {
+  products().then(list => {
+    all = list;
+    const ids = cart.ids();
+    const gone = ids.map(id => list.find(i => i.id === id)).filter(i => !i || i.sold || i.reserved || !(i.cena > 0));
+    inCart = ids.map(id => list.find(i => i.id === id)).filter(i => i && !i.sold && !i.reserved && i.cena > 0);
+    if (gone.length) {
+      cart.set(inCart.map(i => i.id));
+      const names = gone.filter(Boolean).map(i => i.nazwa);
+      $('note').textContent = 'Usunęłam z koszyka sztuki, które są już niedostępne' + (names.length ? ': ' + names.join(', ') : '') + '.';
+      $('note').hidden = false;
+    }
+    renderCart();
+  }).catch(() => $('cartBox').innerHTML = '<p>Nie udało się wczytać produktów. Odśwież stronę.</p>');
+}
+
+function orderNo() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const r = Math.random().toString(36).slice(2, 5).toUpperCase();
+  return `S${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}-${r}`;
+}
+
+function showDone(d) {
+  // d: {numer, suma, platnosc, odbiorca, konto, blikTelefon, terminDni, email, tekst, info}
+  const dl = d.platnosc === 'blik'
+    ? `<p>Zrób <b>przelew BLIK na telefon</b>:</p><dl><dt>Numer telefonu</dt><dd>${esc(d.blikTelefon)}</dd><dt>Odbiorca</dt><dd>${esc(d.odbiorca)}</dd><dt>Kwota</dt><dd>${zl(d.suma)}</dd><dt>Tytuł</dt><dd>${esc(d.numer)}</dd></dl>`
+    : `<p>Zrób <b>przelew tradycyjny</b>:</p><dl><dt>Odbiorca</dt><dd>${esc(d.odbiorca)}</dd><dt>Numer konta</dt><dd>${esc(d.konto || 'podam w mailu z potwierdzeniem')}</dd><dt>Kwota</dt><dd>${zl(d.suma)}</dd><dt>Tytuł</dt><dd>${esc(d.numer)}</dd></dl>`;
+  $('done').innerHTML = `<h2 style="margin-top:0">Dziękuję! ✦</h2>
+    <p>Numer zamówienia: <b>${esc(d.numer)}</b></p>
+    ${d.info || ''}
+    ${dl}
+    <p class="small">Masz ${d.terminDni} dni na płatność – potem zamówienie zostanie anulowane. Wysyłam do 5 dni roboczych od zaksięgowania wpłaty.</p>
+    ${d.tekst ? `<details><summary>Podsumowanie zamówienia</summary><pre>${esc(d.tekst)}</pre></details>` : ''}
+    <p class="center"><a class="cta alt" href="./">Wróć do galerii</a></p>`;
+  cart.clear();
+  f.hidden = true; $('cartBox').hidden = true; $('note').hidden = true; $('done').hidden = false;
+  scrollTo({top: $('done').offsetTop - 20, behavior: 'smooth'});
+}
+
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('err'); err.hidden = true;
+  if (!f.kod.required) f.kod.setCustomValidity('');
+  else f.kod.setCustomValidity(/^\d{2}-\d{3}$/.test(f.kod.value.trim()) ? '' : 'Kod pocztowy w formacie 00-000');
+  if (!f.checkValidity()) { f.reportValidity(); return; }
+  if (!inCart.length) return;
+
+  const s = ship(), p = pay(), v = n => f[n].value.trim();
+  const btn = $('send'), reset = () => { btn.disabled = false; btn.textContent = 'Zamawiam z obowiązkiem zapłaty'; };
+  const fail = html => { reset(); err.innerHTML = html; err.hidden = false; };
+  btn.disabled = true; btn.textContent = 'Wysyłam…';
+
+  // ---- tryb ze skryptem Google: rezerwacja + maile po stronie serwera ----
+  if (C.sklepApi) {
+    let d;
+    try {
+      const r = await fetch(C.sklepApi, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
+        body: JSON.stringify({produkty: inCart.map(i => i.id), dostawa: s.id, platnosc: p.id, imie: v('imie'), email: v('email'), tel: v('tel'),
+          paczkomat: v('paczkomat'), ulica: v('ulica'), kod: v('kod'), miasto: v('miasto'), uwagi: v('uwagi'), www: v('www'), zgoda: f.zgoda.checked})});
+      d = await r.json();
+    } catch (x) {
+      return fail(`Nie udało się połączyć ze sklepem. Spróbuj ponownie za chwilę albo napisz na <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>.`);
+    }
+    if (!d.ok) {
+      if (d.niedostepne && d.niedostepne.length) {
+        reset(); cart.set(cart.ids().filter(id => !d.niedostepne.includes(id)));
+        Shop.products.reset && Shop.products.reset();
+        $('note').textContent = 'Ktoś był szybszy – już niedostępne: ' + (d.nazwy || []).join(', ') + '. Usunęłam z koszyka, sprawdź zamówienie jeszcze raz.';
+        $('note').hidden = false; load(); scrollTo({top: 0, behavior: 'smooth'}); return;
+      }
+      return fail(esc(d.blad || 'Coś poszło nie tak.'));
+    }
+    return showDone({numer: d.numer, suma: d.suma, platnosc: d.platnosc, odbiorca: d.odbiorca, konto: d.konto, blikTelefon: d.blikTelefon,
+      terminDni: d.terminDni, info: d.mailWyslany ? `<p>Potwierdzenie z danymi do płatności wysłałam na <b>${esc(v('email'))}</b> (zajrzyj też do spamu).</p>` : ''});
+  }
+
+  // ---- stary tryb: Web3Forms albo program pocztowy ----
+  const no = orderNo(), total = subtotal() + s.cena;
+  const adres = s.id === 'paczkomat' ? `Paczkomat: ${v('paczkomat').toUpperCase()}` : `${v('ulica')}, ${v('kod')} ${v('miasto')}`;
+  const text = [`ZAMÓWIENIE ${no}`, '', 'PRODUKTY:', ...inCart.map(i => `- ${i.nazwa} — ${zl(i.cena)}`), '',
+    `Dostawa: ${s.nazwa} — ${zl(s.cena)}`, adres, `DO ZAPŁATY: ${zl(total)}`, `Płatność: ${p.nazwa}`, '',
+    'KLIENT:', v('imie'), `E-mail: ${v('email')}`, `Telefon: ${v('tel')}`, v('uwagi') ? `\nUwagi: ${v('uwagi')}` : '', '',
+    'Zaakceptowano Regulamin i Politykę prywatności.'].join('\n');
+  let sent = false;
+  if (C.web3formsKey) {
+    try {
+      const r = await fetch('https://api.web3forms.com/submit', {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+        body: JSON.stringify({access_key: C.web3formsKey, subject: `Zamówienie ${no} – ${zl(total)}`, from_name: 'Sklep Semenovska',
+          email: v('email'), replyto: v('email'), name: v('imie'), message: text})});
+      sent = (await r.json()).success === true;
+    } catch (x) { sent = false; }
+    if (!sent) return fail(`Nie udało się wysłać zamówienia. Spróbuj ponownie albo napisz na <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>.`);
+  } else {
+    location.href = `mailto:${C.email}?subject=${encodeURIComponent('Zamówienie ' + no)}&body=${encodeURIComponent(text)}`;
+  }
+  showDone({numer: no, suma: total, platnosc: p.id, odbiorca: C.odbiorca, konto: C.konto, blikTelefon: C.blikTelefon, terminDni: C.terminPlatnosciDni, tekst: text,
+    info: sent ? `<p class="small">Potwierdzenie przyjęcia zamówienia przyjdzie mailem na ${esc(v('email'))}.</p>`
+      : `<p class="notice">Otworzył się Twój program pocztowy z gotowym zamówieniem – kliknij w nim <b>Wyślij</b>. Jeśli się nie otworzył, skopiuj podsumowanie poniżej i wyślij na <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>.</p>`});
+});
+
+toggleShip(); load();
+</script>
+</body>
+</html>
